@@ -19,7 +19,7 @@ O documento previa `Cardapio` + `ItemCardapio`. Na reconstrução, cada model a 
 
 ## Fatos levantados em 06/10 (cardápio real de outubro/2026)
 - O PDF da Prefeitura (STARB) é **digitalizado sem camada de texto**. Importação automática de PDF/OCR está **fora do escopo**; a carga é mensal, por CSV transcrito à mão (`dados/cardapio-AAAA-MM.csv` + `manage.py importar_cardapio`), ~10 min/mês.
-- Jantar servido às **20:40**. O default `HORARIO_CORTE=16:00` é provisório — **pendência de levantamento com a cozinha/Fatec:** a que horas ela precisa do número pra iniciar o preparo? Registrar a resposta aqui e no `.env.example`.
+- Jantar servido às **20:40**. **Horário de corte confirmado com a cozinha: 16:00** (levantado em 06/10/2026) — é o horário em que ela precisa do número para iniciar o preparo. `HORARIO_CORTE=16:00` no `.env.example` deixa de ser provisório.
 - Feriados (`FERIADO` no CSV) não geram `Cardapio`; sem cardápio, não há botão de confirmação.
 - Pratos se repetem semanalmente (ex.: bolonhesa toda sexta) — a avaliação por dia (S2) acumula dado útil rápido.
 
