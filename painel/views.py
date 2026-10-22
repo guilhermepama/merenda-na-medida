@@ -131,6 +131,7 @@ def confirmados(request):
         "cardapio": Cardapio.objects.filter(data=dia).first(),
         "confirmacoes": lista,
         "cancelaram": Confirmacao.objects.filter(data=dia, confirmado=False).count(),
+        "pode_alterar": Confirmacao.pode_alterar_agora(dia),  # "lista aberta até 16h00" × "encerrada"
     })
 
 

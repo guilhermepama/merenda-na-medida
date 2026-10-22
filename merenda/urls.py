@@ -1,6 +1,7 @@
 from django.contrib import admin
 from django.http import HttpResponse
 from django.urls import include, path
+from django.views.generic import RedirectView
 
 def robots(_request):
     """SEO básico (S3): indexar o cardápio público, não as páginas de conta/admin/API."""
@@ -15,5 +16,6 @@ urlpatterns = [
     path("", include("contas.urls")),         # /cadastro/, /entrar/, /sair/, /preferencias/
     path("", include("avaliacoes.urls")),     # /avaliar/<data>/
     path("painel/", include("painel.urls")),  # ADR-0012 — área da cozinha
+    path("cozinha/", RedirectView.as_view(pattern_name="painel_cardapio")),  # apelido: é o nome que todo mundo digita
     path("api/", include("api.urls")),        # ADR-0005 — consumida pelo bot; docs em /api/docs/
 ]

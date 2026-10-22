@@ -1,0 +1,20 @@
+{% load static %}<!DOCTYPE html>
+{# 500 é autossuficiente de propósito: se o erro foi no banco ou num context processor, não dá para depender do base.html #}
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Erro no servidor — Merenda na Medida</title>
+  <link rel="stylesheet" href="{% static 'css/merenda.css' %}">
+</head>
+<body>
+<main class="app app--sem-nav">
+  <section class="card erro">
+    <span class="erro__codigo">Erro 500</span>
+    <h1>Deu um problema do nosso lado</h1>
+    <p class="texto-2">Alguma coisa quebrou no servidor. Já ficou registrado; tente de novo em instantes.</p>
+    <div class="erro__acoes"><a class="btn btn--primario" href="/">Voltar ao cardápio</a></div>
+  </section>
+</main>
+</body>
+</html>

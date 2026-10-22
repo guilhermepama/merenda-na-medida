@@ -24,3 +24,4 @@ qualquer integrante consegue justificar "por que X e não Y".
 | [0010](0010-escopo-de-testes.md) | Escopo de testes: TDD só nas regras críticas | Aceito | S4 |
 | [0011](0011-avaliacao-relacional-sem-mongodb.md) | Avaliação no relacional; não usar MongoDB | Aceito | S2 |
 | [0012](0012-painel-da-cozinha.md) | Painel da cozinha próprio; admin só para a equipe técnica | Aceito | S3 |
+| [0013](0013-css-proprio-sem-bootstrap.md) | CSS próprio a partir do protótipo; sem Bootstrap | Aceito | S3/S4 |

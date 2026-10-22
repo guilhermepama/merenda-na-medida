@@ -1,33 +1,76 @@
 {% extends "base.html" %}
-{% block titulo %}Preferências — Merenda na Medida{% endblock %}
+{% block titulo %}Perfil — Merenda na Medida{% endblock %}
+{% block topo %}{% endblock %}
 {% block conteudo %}
-<div class="row justify-content-center"><div class="col-md-6">
-  <div class="card shadow-sm"><div class="card-body"
-       x-data="{ canal: '{{ form.notificacao.value }}', telegram: {{ user.telegram_id|yesno:'true,false' }} }">
-    <h1 class="h4 mb-3">Minhas preferências</h1>
-    <form method="post">{% csrf_token %}
-      <p>{{ form.first_name.label_tag }} {{ form.first_name }}</p>
-      <p>{{ form.email.label_tag }} {{ form.email }}</p>
 
-      <fieldset class="mb-3">
-        <legend class="fs-6">{{ form.notificacao.label }}</legend>
-        {% for opcao in form.notificacao %}
-          <div class="form-check">
-            {# x-model: o Alpine acompanha a opção marcada, só no navegador #}
-            <input type="radio" class="form-check-input" name="{{ opcao.data.name }}"
-                   value="{{ opcao.data.value }}" id="{{ opcao.id_for_label }}" x-model="canal">
-            <label class="form-check-label" for="{{ opcao.id_for_label }}">{{ opcao.choice_label }}</label>
-          </div>
-        {% endfor %}
-      </fieldset>
+<header class="nav-data nav-data--inicio">
+  <span class="avatar avatar--g" aria-hidden="true">{{ user.first_name|default:user.username|slice:":1" }}{{ user.last_name|slice:":1" }}</span>
+  <div class="cabecalho">
+    <h1>{{ user.get_full_name|default:user.username }}</h1>
+    <span class="texto-2 texto-p">{{ user.username }}{% if user.email %} · {{ user.email }}{% endif %}</span>
+  </div>
+</header>
 
-      {# x-show: aparece na hora, sem ir ao servidor, quando escolhe Telegram sem ter vinculado #}
-      <div class="alert alert-warning py-2 small" x-show="(canal === 'telegram' || canal === 'ambos') && !telegram" x-cloak>
-        Você ainda não vinculou seu Telegram — <a href="{% url 'telegram' %}">conectar agora</a>. Até lá os avisos vão só pelo site.
-      </div>
+{# Telegram: só o estado; gerar código e desvincular ficam na página /telegram/ #}
+<section class="card">
+  <div class="linha-flex">
+    <span class="rotulo">Telegram</span>
+    <span class="estado {% if user.telegram_id %}estado--verde{% else %}estado--ambar{% endif %}">{% if user.telegram_id %}Vinculado{% else %}Não vinculado{% endif %}</span>
+  </div>
+  {% if user.telegram_id %}
+    <div class="linha-flex">
+      <span class="texto-2 texto-p">O bot pergunta todo dia útil e confirma por você.</span>
+      <a class="btn" href="{% url 'telegram' %}">Gerenciar</a>
+    </div>
+  {% else %}
+    <p class="texto-2 texto-p">Vincule para receber a pergunta "vai jantar hoje?" e responder sem abrir o site.</p>
+    <a class="btn btn--primario btn--largo" href="{% url 'telegram' %}">Conectar ao Telegram</a>
+  {% endif %}
+</section>
 
-      <button class="btn btn-success w-100">Salvar</button>
-    </form>
-  </div></div>
-</div></div>
+{# x-data: o Alpine acompanha a opção marcada, só no navegador (ADR-0004) #}
+<form method="post" class="form" x-data="{ canal: '{{ form.notificacao.value }}', telegram: {{ user.telegram_id|yesno:'true,false' }} }">
+  {% csrf_token %}
+
+  <section class="card">
+    <span class="rotulo">Lembrete diário</span>
+    <p class="texto-2 texto-p">Onde você quer receber a pergunta "vai jantar hoje?"</p>
+    <div class="lista" role="radiogroup" aria-label="{{ form.notificacao.label }}">
+      {% for opcao in form.notificacao %}
+        <label class="opcao">
+          <input type="radio" name="{{ opcao.data.name }}" value="{{ opcao.data.value }}" id="{{ opcao.id_for_label }}" x-model="canal"
+                 {% if opcao.data.selected %}checked{% endif %}>
+          <span class="opcao__texto">
+            <b>{{ opcao.choice_label }}</b>
+            <span>
+              {% if opcao.data.value == "site" %}Nada chega no celular; você entra e confirma.
+              {% elif opcao.data.value == "telegram" %}O bot pergunta e você responde na conversa.
+              {% elif opcao.data.value == "ambos" %}Recomendado enquanto cria o hábito.
+              {% else %}Você pode reativar quando quiser.{% endif %}
+            </span>
+          </span>
+          <span class="radio" aria-hidden="true"></span>
+        </label>
+      {% endfor %}
+    </div>
+    {# x-show: aparece na hora, sem ir ao servidor, quando escolhe Telegram sem ter vinculado #}
+    <div class="aviso aviso--warning texto-p" x-show="(canal === 'telegram' || canal === 'ambos') && !telegram" x-cloak>
+      Você ainda não vinculou seu Telegram — <a href="{% url 'telegram' %}">conectar agora</a>. Até lá os avisos vão só pelo site.
+    </div>
+    {% if form.notificacao.errors %}<ul class="erros">{% for e in form.notificacao.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+  </section>
+
+  <section class="card">
+    <span class="rotulo">Seus dados</span>
+    {% include "_campo.html" with campo=form.first_name %}
+    {% include "_campo.html" with campo=form.email %}
+  </section>
+
+  <button class="btn btn--primario btn--largo">Salvar</button>
+</form>
+
+<form method="post" action="{% url 'logout' %}" class="mt-auto">
+  {% csrf_token %}
+  <button class="btn btn--largo">Sair da conta</button>
+</form>
 {% endblock %}

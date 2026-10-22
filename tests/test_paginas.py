@@ -1,4 +1,5 @@
 """Smoke: as páginas principais abrem (ADR-0010, 'cada URL responde')."""
+import pytest
 from django.urls import reverse
 
 
@@ -29,3 +30,16 @@ def test_cadastro_cria_e_loga(client, db):
     })
     assert resp.status_code == 302
     assert client.get("/").wsgi_request.user.is_authenticated
+
+
+@pytest.mark.urls("merenda.urls")
+def test_404_usa_template_proprio(client, db, settings):
+    settings.DEBUG = False  # com DEBUG=True o Django mostra a página amarela, não o nosso 404.html
+    resp = client.get("/pagina-que-nao-existe/")
+    assert resp.status_code == 404
+    assert "não está no cardápio" in resp.content.decode()
+
+
+def test_cozinha_redireciona_para_painel(client, db):
+    resp = client.get("/cozinha/")
+    assert resp.status_code == 302 and resp.url == reverse("painel_cardapio")

@@ -1,44 +1,53 @@
 {% extends "base.html" %}
 {% block titulo %}Jantar de {{ data|date:"d/m" }} — Merenda na Medida{% endblock %}
 {% block conteudo %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-  <a class="btn btn-outline-secondary btn-sm" href="{% url 'cardapio_dia' anterior|date:'Y-m-d' %}">‹ {{ anterior|date:"d/m" }}</a>
-  <div class="text-center">
-    <h1 class="h4 mb-0">{{ data|date:"l, d \d\e F" }}</h1>
-    {% if e_hoje %}<span class="badge bg-success">hoje</span>{% endif %}
-    <div><a class="small" href="{% url 'cardapio_semana' %}">ver semana</a></div>
+
+{# ‹ dia anterior · data · próximo dia › #}
+<div class="nav-data">
+  <a class="btn btn--icone" href="{% url 'cardapio_dia' anterior|date:'Y-m-d' %}" aria-label="Dia anterior, {{ anterior|date:'d/m' }}">{% include "_icone.html" with nome="esq" %}</a>
+  <div class="nav-data__centro">
+    <span class="rotulo">{{ data|date:"l" }}{% if e_hoje %} · <span class="badge">hoje</span>{% endif %}</span>
+    <h1>{{ data|date:"j \d\e F" }}</h1>
+    <a href="{% url 'cardapio_semana' %}?inicio={{ data|date:'Y-m-d' }}">ver a semana</a>
   </div>
-  <a class="btn btn-outline-secondary btn-sm" href="{% url 'cardapio_dia' proximo|date:'Y-m-d' %}">{{ proximo|date:"d/m" }} ›</a>
+  <a class="btn btn--icone" href="{% url 'cardapio_dia' proximo|date:'Y-m-d' %}" aria-label="Próximo dia, {{ proximo|date:'d/m' }}">{% include "_icone.html" with nome="dir" %}</a>
 </div>
 
-<div class="card shadow-sm mb-3">
-  <div class="card-body">
-    {% if cardapio %}
-      <p class="card-text" style="white-space: pre-line">{{ cardapio.descricao }}</p>
-    {% else %}
-      <p class="text-muted mb-0">Cardápio ainda não cadastrado para este dia.</p>
-    {% endif %}
+{# cardápio do dia #}
+<section class="card">
+  <div class="linha-flex">
+    <span class="rotulo">Cardápio do jantar</span>
+    {% if cardapio %}<span class="chip chip--plano">{% include "_icone.html" with nome="relogio" %}servido às {{ HORARIO_JANTAR|time:"H\hi" }}</span>{% endif %}
   </div>
-</div>
+  {% if cardapio %}
+    <p class="pre-linha cardapio-texto">{{ cardapio.descricao }}</p>
+  {% else %}
+    <p class="texto-2">Cardápio ainda não cadastrado para este dia.</p>
+  {% endif %}
+</section>
 
 {% if cardapio %}
+  {# card verde: contagem + botão "Vou jantar". É ESTE bloco que o HTMX troca (ADR-0004). #}
   {% include "confirmacoes/_card_confirmacao.html" %}
 
+  {# convite para avaliar (só depois que o jantar foi servido) ou resumo das avaliações #}
   {% if pode_avaliar or resumo_avaliacao.total %}
-  <div class="card shadow-sm mt-3">
-    <div class="card-body d-flex justify-content-between align-items-center">
-      <div class="small text-muted">
+  <section class="card convite">
+    <div class="convite__texto">
+      <span class="rotulo rotulo--ambar">Avaliação · anônima para a cozinha</span>
+      <b>{% if minha_avaliacao %}Você já avaliou este jantar{% else %}Como foi o jantar?{% endif %}</b>
+      <span class="texto-2 texto-p">
         {% if resumo_avaliacao.total %}
           ★ {{ resumo_avaliacao.media }} · {{ resumo_avaliacao.pct_repetiria }}% repetiriam · {{ resumo_avaliacao.total }} avaliaç{{ resumo_avaliacao.total|pluralize:"ão,ões" }}
         {% else %}Ninguém avaliou ainda.{% endif %}
-      </div>
-      {% if pode_avaliar and user.is_authenticated %}
-        <a class="btn btn-outline-success btn-sm" href="{% url 'avaliar' data|date:'Y-m-d' %}">
-          {% if minha_avaliacao %}Editar minha avaliação{% else %}Avaliar o jantar{% endif %}
-        </a>
-      {% endif %}
+      </span>
     </div>
-  </div>
+    {% if pode_avaliar and user.is_authenticated %}
+      <a class="btn btn--contorno" href="{% url 'avaliar' data|date:'Y-m-d' %}">{% if minha_avaliacao %}Editar{% else %}Avaliar{% endif %}</a>
+    {% elif pode_avaliar %}
+      <a class="btn btn--contorno" href="{% url 'login' %}?next={% url 'avaliar' data|date:'Y-m-d' %}">Avaliar</a>
+    {% endif %}
+  </section>
   {% endif %}
 {% endif %}
 {% endblock %}

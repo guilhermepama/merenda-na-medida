@@ -1,17 +1,26 @@
-{% extends "base.html" %}
+{% extends "contas/_base_entrar.html" %}
 {% block titulo %}Entrar — Merenda na Medida{% endblock %}
 {% block conteudo %}
-<div class="row justify-content-center">
-  <div class="col-md-5">
-    <div class="card shadow-sm"><div class="card-body">
-      <h1 class="h4 mb-3">Entrar</h1>
-      <form method="post">{% csrf_token %}
-        {{ form.as_p }}
-        <input type="hidden" name="next" value="{{ next }}">
-        <button class="btn btn-success w-100">Entrar</button>
-      </form>
-      <p class="small text-muted mt-3 mb-0">Primeira vez? <a href="{% url 'cadastro' %}">Criar conta</a></p>
-    </div></div>
-  </div>
+<form method="post" class="form">
+  {% csrf_token %}
+  {% if form.non_field_errors %}<ul class="erros">{% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+  {% include "_campo.html" with campo=form.username %}
+  {% include "_campo.html" with campo=form.password %}
+  <input type="hidden" name="next" value="{{ next }}">
+  <button class="btn btn--primario btn--largo btn--g">Entrar</button>
+</form>
+
+<div class="ou">ou</div>
+<a class="btn btn--contorno btn--largo" href="{% url 'cadastro' %}">Criar conta</a>
+
+<div class="mt-auto coluna coluna--m">
+  <a class="card convite" href="{% url 'home' %}">
+    <span class="convite__texto">
+      <b>Só quer ver o cardápio?</b>
+      <span class="texto-2 texto-p">O cardápio é público. Entrar só é preciso para confirmar.</span>
+    </span>
+    <span class="btn btn--icone btn--discreto" aria-hidden="true">{% include "_icone.html" with nome="dir" %}</span>
+  </a>
+  <p class="centro texto-2 texto-pp">Fatec Olímpia · DSM · projeto integrador 2026</p>
 </div>
 {% endblock %}

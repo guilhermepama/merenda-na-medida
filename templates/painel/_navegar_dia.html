@@ -1,11 +1,17 @@
-{# Navegação por dia: ‹ anterior · seletor de data · próximo ›. Contexto: dia, rota (nome da URL) #}
-<div class="d-flex flex-wrap align-items-center gap-2 mb-4 painel-acoes">
-  <a class="btn btn-outline-secondary btn-sm" href="{% url rota %}?data={{ anterior|date:'Y-m-d' }}">‹</a>
-  <form method="get" class="d-flex gap-2 m-0">
-    <input type="date" name="data" value="{{ dia|date:'Y-m-d' }}" class="form-control form-control-sm" onchange="this.form.submit()">
-    <noscript><button class="btn btn-sm btn-success">Ir</button></noscript>
-  </form>
-  <a class="btn btn-outline-secondary btn-sm" href="{% url rota %}?data={{ proximo|date:'Y-m-d' }}">›</a>
-  <a class="btn btn-link btn-sm" href="{% url rota %}">hoje</a>
-  <span class="ms-1 fw-semibold">{{ dia|date:"l, d/m/Y" }}</span>
+{# Navegação por dia: ‹ anterior · data (+ seletor) · próximo ›. Contexto: dia, anterior, proximo, rota (nome da URL) #}
+<div class="nav-data">
+  <a class="btn btn--icone" href="{% url rota %}?data={{ anterior|date:'Y-m-d' }}" aria-label="Dia anterior, {{ anterior|date:'d/m' }}">{% include "_icone.html" with nome="esq" %}</a>
+  <div class="nav-data__centro">
+    <div class="nav-data__linha">
+      <span class="nav-data__titulo">{{ dia|date:"l, d/m" }}</span>
+      {% if dia == hoje %}<span class="badge">hoje</span>{% endif %}
+    </div>
+    <form method="get" class="nav-data__linha">
+      <label class="visualmente-oculto" for="data-{{ rota }}">Escolher data</label>
+      <input type="date" id="data-{{ rota }}" name="data" value="{{ dia|date:'Y-m-d' }}" onchange="this.form.submit()">
+      <noscript><button class="btn">Ir</button></noscript>
+      {% if dia != hoje %}<a href="{% url rota %}">ir para hoje</a>{% endif %}
+    </form>
+  </div>
+  <a class="btn btn--icone" href="{% url rota %}?data={{ proximo|date:'Y-m-d' }}" aria-label="Próximo dia, {{ proximo|date:'d/m' }}">{% include "_icone.html" with nome="dir" %}</a>
 </div>

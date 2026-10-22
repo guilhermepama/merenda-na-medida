@@ -1,30 +1,55 @@
 {% extends "painel/base_painel.html" %}
 {% block painel_titulo_aba %}Últimos 7 dias{% endblock %}
-{% block painel_titulo %}Produção — últimos 7 dias{% endblock %}
+{% block painel_titulo %}Como tem sido{% endblock %}
 {% block painel %}
 
-<div class="card shadow-sm mb-4 text-center">
-  <div class="card-body">
-    <div class="text-muted">Confirmados para hoje, {{ hoje|date:"d/m" }}</div>
-    <div class="display-3 fw-bold text-success">{{ total_hoje }}</div>
+<section class="card card--verde kpi-grande">
+  <div class="kpi-grande__num">
+    <strong>{{ total_hoje }}</strong>
+    <span>confirmado{{ total_hoje|pluralize }} para hoje, {{ hoje|date:"d/m" }}</span>
   </div>
-</div>
+  <a class="chip" href="{% url 'painel_confirmados' %}">ver a lista</a>
+</section>
 
-<div class="card shadow-sm">
-  <div class="card-body">
-    <h2 class="h6 text-muted mb-3">Últimos 7 dias</h2>
+<section class="card">
+  <div class="linha-flex">
+    <span class="rotulo">Confirmados por dia</span>
+    <span class="texto-2 texto-pp">{{ historico.0.data|date:"d/m" }} a {{ hoje|date:"d/m" }}</span>
+  </div>
+  <div class="coluna coluna--p" role="list" aria-label="Confirmados por dia, últimos 7 dias">
     {% for h in historico %}
-      <div class="d-flex align-items-center mb-2">
-        <div style="width: 5rem" class="small {% if h.e_hoje %}fw-bold{% endif %}">{{ h.data|date:"D d/m" }}</div>
-        <div class="flex-grow-1 bg-light rounded">
-          <div class="bg-success rounded text-white small ps-2"
-               style="width: {% widthratio h.total maximo 100 %}%; min-width: 1.5rem">{{ h.total }}</div>
-        </div>
-        <div style="width: 7rem" class="small text-muted text-end">
-          {% if h.avaliacao.total %}★ {{ h.avaliacao.media }} · {{ h.avaliacao.pct_repetiria }}%{% else %}—{% endif %}
-        </div>
+      <div class="barra-dia" role="listitem" aria-label="{{ h.data|date:'l d/m' }}: {{ h.total }} confirmado{{ h.total|pluralize }}">
+        <span class="barra-dia__rot"><b>{{ h.data|date:"D" }}</b>{{ h.data|date:"d/m" }}</span>
+        <div class="trilho"><div class="barra {% if h.e_hoje %}barra--hoje{% endif %}" style="width: {% widthratio h.total maximo 100 %}%"></div></div>
+        <span class="barra-dia__val">{{ h.total }}</span>
       </div>
     {% endfor %}
   </div>
-</div>
+  <div class="legenda">
+    <span><i></i>confirmados</span>
+    <span><i class="hoje"></i>hoje, lista {% if pode_alterar_hoje %}aberta{% else %}encerrada{% endif %}</span>
+  </div>
+</section>
+
+<section class="card">
+  <div class="linha-flex">
+    <span class="rotulo rotulo--ambar">Avaliações · anônimas</span>
+    <a class="texto-p" href="{% url 'painel_avaliacoes' %}">ver por dia</a>
+  </div>
+  {% if tem_avaliacoes %}
+  <div class="lista">
+    {% for h in historico %}
+      {% if h.avaliacao.total %}
+        <div class="barra-dia">
+          <span class="barra-dia__rot"><b>{{ h.data|date:"D" }}</b>{{ h.data|date:"d/m" }}</span>
+          <span class="texto-p">★ {{ h.avaliacao.media }} · {{ h.avaliacao.pct_repetiria }}% repetiriam</span>
+          <a class="barra-dia__extra" href="{% url 'painel_avaliacoes' %}?data={{ h.data|date:'Y-m-d' }}">{{ h.avaliacao.total }} aval.</a>
+        </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+  {% else %}
+    <p class="texto-2 texto-p">Nenhuma avaliação nos últimos 7 dias.</p>
+  {% endif %}
+</section>
 {% endblock %}

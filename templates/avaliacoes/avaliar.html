@@ -1,15 +1,66 @@
 {% extends "base.html" %}
 {% block titulo %}Avaliar jantar de {{ data|date:"d/m" }} — Merenda na Medida{% endblock %}
+{% block topo %}{% endblock %}
+{% block nav_inferior %}{% endblock %}
+{% block classe_app %}app--sem-nav{% endblock %}
 {% block conteudo %}
-<div class="row justify-content-center"><div class="col-md-6">
-  <div class="card shadow-sm"><div class="card-body">
-    <h1 class="h4">Como foi o jantar de {{ data|date:"d/m" }}?</h1>
-    <p class="text-muted small" style="white-space: pre-line">{{ cardapio.descricao }}</p>
-    <form method="post">{% csrf_token %}
-      {{ form.as_p }}
-      <button class="btn btn-success w-100">{% if existente %}Atualizar avaliação{% else %}Enviar avaliação{% endif %}</button>
-    </form>
-    <a class="small d-block mt-3" href="{% url 'cardapio_dia' data|date:'Y-m-d' %}">‹ voltar ao cardápio</a>
-  </div></div>
-</div></div>
+
+<header class="nav-data nav-data--inicio">
+  <a class="btn btn--icone" href="{% url 'cardapio_dia' data|date:'Y-m-d' %}" aria-label="Voltar ao cardápio">{% include "_icone.html" with nome="esq" %}</a>
+  <div class="cabecalho">
+    <span class="rotulo rotulo--ambar">Avaliação · anônima para a cozinha</span>
+    <h1>Como foi o jantar de {{ data|date:"l" }}, {{ data|date:"d/m" }}?</h1>
+  </div>
+</header>
+
+<section class="card">
+  <span class="rotulo">O que foi servido</span>
+  <p class="pre-linha">{{ cardapio.descricao }}</p>
+</section>
+
+{% comment %}Alpine (ADR-0004): "nota" vive só no navegador — acende as estrelas até a escolhida e mostra a legenda.
+Sem JS continua funcionando: são rádios comuns e o CSS marca a estrela escolhida.{% endcomment %}
+<form method="post" class="form" x-data="{ nota: '{{ form.nota.value|default:'' }}' }">
+  {% csrf_token %}
+  {% if form.non_field_errors %}<ul class="erros">{% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+
+  <fieldset class="card">
+    <legend class="visualmente-oculto">Sua nota</legend>
+    <h2 aria-hidden="true">Sua nota</h2>
+    <div class="estrelas" role="radiogroup" aria-label="Nota de 1 a 5">
+      {% for opcao in form.nota %}
+        <input type="radio" name="{{ opcao.data.name }}" value="{{ opcao.data.value }}" id="{{ opcao.id_for_label }}"
+               x-model="nota" {% if opcao.data.selected %}checked{% endif %}>
+        <label for="{{ opcao.id_for_label }}" aria-label="{{ opcao.data.value }} estrela{{ opcao.data.value|pluralize }}"
+               :class="{ ativa: {{ opcao.data.value }} <= Number(nota) }">
+          {% include "_icone.html" with nome="estrela" %}
+        </label>
+      {% endfor %}
+    </div>
+    <span class="texto-2 texto-p" x-text="['', 'Ruim', 'Fraco', 'Ok', 'Bom', 'Excelente'][Number(nota)] || 'Toque nas estrelas'">Toque nas estrelas</span>
+    {% if form.nota.errors %}<ul class="erros">{% for e in form.nota.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+  </fieldset>
+
+  <fieldset class="card">
+    <legend class="visualmente-oculto">Repetiria o prato?</legend>
+    <h2 aria-hidden="true">Repetiria o prato?</h2>
+    {# Dois rádios com o mesmo name do BooleanField: "true" → True, "false" → False (CheckboxInput entende os dois). #}
+    <div class="segmentado">
+      <input type="radio" name="{{ form.repetiria.html_name }}" value="true" id="repetiria-sim" {% if form.repetiria.value %}checked{% endif %}>
+      <label for="repetiria-sim">Sim</label>
+      <input type="radio" name="{{ form.repetiria.html_name }}" value="false" id="repetiria-nao" {% if existente and not form.repetiria.value %}checked{% endif %}>
+      <label for="repetiria-nao">Não</label>
+    </div>
+  </fieldset>
+
+  <div class="card campo">
+    <label for="{{ form.comentario.id_for_label }}">Comentário <span class="texto-2">(opcional)</span></label>
+    <textarea name="{{ form.comentario.html_name }}" id="{{ form.comentario.id_for_label }}" rows="3" maxlength="500"
+              placeholder="Ex.: faltou sal, porção boa, salada fresca…">{{ form.comentario.value|default:"" }}</textarea>
+    {% if form.comentario.errors %}<ul class="erros">{% for e in form.comentario.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+  </div>
+
+  <button class="btn btn--primario btn--largo btn--g">{% if existente %}Atualizar avaliação{% else %}Enviar avaliação{% endif %}</button>
+  <p class="centro texto-2 texto-pp">A cozinha vê só nota, resposta e comentário — nunca quem avaliou.</p>
+</form>
 {% endblock %}

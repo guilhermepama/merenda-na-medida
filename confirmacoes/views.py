@@ -60,5 +60,12 @@ def dashboard(request):
     return render(
         request,
         "confirmacoes/dashboard.html",
-        {"hoje": hoje, "total_hoje": Confirmacao.total_do_dia(hoje), "historico": historico, "maximo": maximo},
+        {
+            "hoje": hoje,
+            "total_hoje": Confirmacao.total_do_dia(hoje),
+            "historico": historico,
+            "maximo": maximo,
+            "pode_alterar_hoje": Confirmacao.pode_alterar_agora(hoje),
+            "tem_avaliacoes": any(h["avaliacao"]["total"] for h in historico),
+        },
     )
