@@ -1,0 +1,17 @@
+{% extends "painel/base_painel.html" %}
+{% block painel_titulo_aba %}Cardápio{% endblock %}
+{% block painel_titulo %}Cardápio da semana{% endblock %}
+{% block painel %}
+<div class="nav-data">
+  <a class="btn btn--icone" href="{% url 'painel_cardapio' %}?inicio={{ semana_anterior|date:'Y-m-d' }}" aria-label="Semana anterior">{% include "_icone.html" with nome="esq" %}</a>
+  <div class="nav-data__centro">
+    <span class="nav-data__titulo">{{ segunda|date:"d/m" }} a {{ sexta|date:"d/m" }}</span>
+    {% if not e_semana_atual %}<a href="{% url 'painel_cardapio' %}">voltar para esta semana</a>{% endif %}
+  </div>
+  <a class="btn btn--icone" href="{% url 'painel_cardapio' %}?inicio={{ proxima_semana|date:'Y-m-d' }}" aria-label="Próxima semana">{% include "_icone.html" with nome="dir" %}</a>
+</div>
+
+{% for l in linhas %}{% include "painel/_linha_cardapio.html" %}{% endfor %}
+
+<p class="texto-2 texto-p">Vai lançar o mês inteiro? <a href="{% url 'painel_importar' %}">Importe o CSV</a>.</p>
+{% endblock %}

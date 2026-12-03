@@ -1,5 +1,5 @@
 """
-Consulta do cardápio. Só leitura — quem escreve é o admin (S1.4).
+Consulta do cardápio. Só leitura — quem escreve é o painel da cozinha (ADR-0012).
 """
 from datetime import date, timedelta
 
@@ -78,6 +78,8 @@ def semana(request):
     ]
     return render(request, "cardapio/semana.html", {
         "semana": semana_,
+        "dias_com_jantar": len(cardapios),
+        "confirmados_na_semana": sum(1 for c in confirmacoes.values() if c.confirmado and c.data in cardapios),
         "semana_anterior": segunda - timedelta(days=7),
         "proxima_semana": segunda + timedelta(days=7),
     })

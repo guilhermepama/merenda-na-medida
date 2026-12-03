@@ -1,0 +1,39 @@
+{# Um dia da semana no painel. O HTMX troca esta div inteira (outerHTML) entre leitura e edição. #}
+{# Contexto: l = {data, cardapio, total, e_hoje, editando} #}
+{% with d=l.data|date:'Y-m-d' %}
+<div id="linha-{{ d }}" class="linha {% if l.e_hoje %}linha--hoje{% endif %}">
+  <div class="linha__topo">
+    <div class="linha__dia">
+      <b>{{ l.data|date:"D j" }}</b>
+      {% if l.e_hoje %}<span class="badge">hoje</span>{% endif %}
+      <a class="linha__meta {% if l.total %}linha__meta--com-gente{% endif %}" href="{% url 'painel_confirmados' %}?data={{ d }}">
+        <span class="num">{{ l.total }}</span> confirmado{{ l.total|pluralize }}
+      </a>
+    </div>
+    {% if not l.editando %}
+      <a class="btn" href="{% url 'painel_cardapio' %}?inicio={{ d }}&editar={{ d }}"
+         hx-get="{% url 'painel_linha_cardapio' d %}?editar=1" hx-target="#linha-{{ d }}" hx-swap="outerHTML"
+         aria-label="{% if l.cardapio %}Editar{% else %}Lançar{% endif %} cardápio de {{ l.data|date:'D d/m' }}">
+        {% if l.cardapio %}Editar{% else %}Lançar{% endif %}
+      </a>
+    {% endif %}
+  </div>
+
+  {% if l.editando %}
+    <form method="post" action="{% url 'painel_linha_cardapio' d %}" class="coluna coluna--m"
+          hx-post="{% url 'painel_linha_cardapio' d %}" hx-target="#linha-{{ d }}" hx-swap="outerHTML">
+      {% csrf_token %}
+      <textarea name="descricao" rows="4" autofocus aria-label="Cardápio de {{ l.data|date:'D d/m' }}"
+                placeholder="Arroz, feijão, prato principal, salada, sobremesa…">{{ l.cardapio.descricao|default:'' }}</textarea>
+      <p class="texto-2 texto-pp">Vazio = dia sem jantar (feriado).</p>
+      <div class="linha__botoes">
+        <a class="btn" href="{% url 'painel_cardapio' %}?inicio={{ d }}"
+           hx-get="{% url 'painel_linha_cardapio' d %}" hx-target="#linha-{{ d }}" hx-swap="outerHTML">Cancelar</a>
+        <button class="btn btn--primario">Salvar</button>
+      </div>
+    </form>
+  {% else %}
+    <p class="pre-linha">{% if l.cardapio %}{{ l.cardapio.descricao }}{% else %}<span class="texto-2"><em>Sem cardápio</em></span>{% endif %}</p>
+  {% endif %}
+</div>
+{% endwith %}

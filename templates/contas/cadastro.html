@@ -1,16 +1,17 @@
-{% extends "base.html" %}
+{% extends "contas/_base_entrar.html" %}
 {% block titulo %}Criar conta — Merenda na Medida{% endblock %}
 {% block conteudo %}
-<div class="row justify-content-center">
-  <div class="col-md-5">
-    <div class="card shadow-sm"><div class="card-body">
-      <h1 class="h4 mb-3">Criar conta</h1>
-      <form method="post">{% csrf_token %}
-        {{ form.as_p }}
-        <button class="btn btn-success w-100">Cadastrar</button>
-      </form>
-      <p class="small text-muted mt-3 mb-0">Já tem conta? <a href="{% url 'login' %}">Entrar</a></p>
-    </div></div>
-  </div>
+<div class="cabecalho">
+  <span class="rotulo">Primeira vez aqui</span>
+  <h2 class="titulo-secao">Criar conta</h2>
 </div>
+
+<form method="post" class="form">
+  {% csrf_token %}
+  {% if form.non_field_errors %}<ul class="erros">{% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+  {% for campo in form %}{% include "_campo.html" with campo=campo %}{% endfor %}
+  <button class="btn btn--primario btn--largo btn--g">Cadastrar</button>
+</form>
+
+<p class="centro texto-2 texto-p mt-auto">Já tem conta? <a href="{% url 'login' %}">Entrar</a></p>
 {% endblock %}

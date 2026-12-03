@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{# Moldura das telas de entrada (Entrar / Criar conta): topo verde com a marca + "folha" creme com o formulário. #}
+{% block classe_body %}tela-entrar{% endblock %}
+{% block topo %}
+<header class="entrar__topo">
+  <span class="marca__icone">{% include "_icone.html" with nome="prato" %}</span>
+  <div class="coluna coluna--p">
+    <h1>Merenda na Medida</h1>
+    <p>O cardápio do jantar da Fatec Olímpia e um toque para avisar que você vem. Menos desperdício, mais previsibilidade para a cozinha.</p>
+  </div>
+</header>
+{% endblock %}
+{% block classe_app %}entrar__folha{% endblock %}
+{% block nav_inferior %}{% endblock %}

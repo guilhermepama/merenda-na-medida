@@ -1,32 +1,47 @@
 {% extends "base.html" %}
 {% block titulo %}Semana — Merenda na Medida{% endblock %}
 {% block conteudo %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-  <a class="btn btn-outline-secondary btn-sm" href="{% url 'cardapio_semana' %}?inicio={{ semana_anterior|date:'Y-m-d' }}">‹ semana anterior</a>
-  <h1 class="h4 mb-0 text-center">Semana de {{ semana.0.data|date:"d/m" }} a {{ semana.6.data|date:"d/m" }}</h1>
-  <a class="btn btn-outline-secondary btn-sm" href="{% url 'cardapio_semana' %}?inicio={{ proxima_semana|date:'Y-m-d' }}">próxima semana ›</a>
+
+<header class="nav-data">
+  <div class="cabecalho">
+    <span class="rotulo">Jantares da semana</span>
+    <h1>{{ semana.0.data|date:"d/m" }} a {{ semana.6.data|date:"d/m" }}</h1>
+  </div>
+  <div class="painel__acoes">
+    <a class="btn btn--icone" href="{% url 'cardapio_semana' %}?inicio={{ semana_anterior|date:'Y-m-d' }}" aria-label="Semana anterior">{% include "_icone.html" with nome="esq" %}</a>
+    <a class="btn btn--icone" href="{% url 'cardapio_semana' %}?inicio={{ proxima_semana|date:'Y-m-d' }}" aria-label="Próxima semana">{% include "_icone.html" with nome="dir" %}</a>
+  </div>
+</header>
+
+<div class="linha-flex texto-p">
+  <span class="texto-2">Toque no dia para ver detalhes</span>
+  {% if user.is_authenticated %}<span class="destaque">{{ confirmados_na_semana }} de {{ dias_com_jantar }} confirmado{{ confirmados_na_semana|pluralize }}</span>{% endif %}
 </div>
 
-{% if user.is_authenticated %}
-  <p class="text-muted small">Marque os dias em que vai jantar. Dá pra mudar até o horário de corte de cada dia.</p>
-{% endif %}
-
-<div class="list-group shadow-sm">
-  {% for d in semana %}
-    <div class="list-group-item d-flex align-items-center {% if d.e_hoje %}list-group-item-success{% endif %}">
-      <a href="{% url 'cardapio_dia' d.data|date:'Y-m-d' %}" class="flex-grow-1 text-decoration-none text-body" style="min-width: 0">
-        <div class="d-flex align-items-center gap-2">
-          <strong>{{ d.data|date:"D d/m" }}</strong>
-          {% if d.e_hoje %}<span class="badge bg-success">hoje</span>{% endif %}
-        </div>
-        <div class="small text-muted text-truncate">
-          {% if d.cardapio %}{{ d.cardapio.descricao|truncatechars:90 }}{% else %}—{% endif %}
-        </div>
-      </a>
-      {% if d.cardapio and user.is_authenticated %}
-        {% include "confirmacoes/_botao_semana.html" with data=d.data confirmacao=d.confirmacao pode_alterar=d.pode_alterar %}
+{% for d in semana %}
+  <div class="dia-semana {% if d.e_hoje %}dia-semana--hoje{% endif %}">
+    <a class="dia-semana__data" href="{% url 'cardapio_dia' d.data|date:'Y-m-d' %}" aria-label="{{ d.data|date:'l, d/m' }}">
+      <b>{{ d.data|date:"d" }}</b><span>{{ d.data|date:"D" }}</span>
+    </a>
+    <a class="dia-semana__desc" href="{% url 'cardapio_dia' d.data|date:'Y-m-d' %}">
+      {% if not d.cardapio %}
+        <span class="estado">Sem jantar</span>
+      {% elif d.e_hoje %}
+        <span class="estado estado--verde">Hoje{% if d.confirmacao.confirmado %} · confirmado{% elif d.pode_alterar %} · até {{ HORARIO_CORTE|time:"H\hi" }}{% endif %}</span>
+      {% elif d.confirmacao.confirmado %}
+        <span class="estado estado--verde">Confirmado</span>
+      {% elif not d.pode_alterar %}
+        <span class="estado">Encerrado</span>
+      {% elif user.is_authenticated %}
+        <span class="estado estado--ambar">Em aberto</span>
       {% endif %}
-    </div>
-  {% endfor %}
-</div>
+      <p>{% if d.cardapio %}{{ d.cardapio.descricao }}{% else %}<span class="texto-2">—</span>{% endif %}</p>
+    </a>
+    {% if d.cardapio and user.is_authenticated %}
+      {% include "confirmacoes/_botao_semana.html" with data=d.data confirmacao=d.confirmacao pode_alterar=d.pode_alterar %}
+    {% endif %}
+  </div>
+{% endfor %}
+
+<p class="texto-2 texto-pp">Confirmações podem ser alteradas até as {{ HORARIO_CORTE|time:"H\hi" }} do próprio dia. Dias sem cardápio não recebem confirmação.</p>
 {% endblock %}

@@ -1,0 +1,46 @@
+{% extends "painel/base_painel.html" %}
+{% block painel_titulo_aba %}Confirmados{% endblock %}
+{% block painel_titulo %}Quem vem jantar{% endblock %}
+{% block painel_acoes %}<button type="button" class="btn btn--icone" onclick="window.print()" aria-label="Imprimir lista">{% include "_icone.html" with nome="imprimir" %}</button>{% endblock %}
+{% block painel %}
+{% include "painel/_navegar_dia.html" %}
+
+<section class="card card--verde kpi-grande">
+  <div class="kpi-grande__num">
+    <strong>{{ confirmacoes|length }}</strong>
+    <span>pessoa{{ confirmacoes|length|pluralize }} confirmada{{ confirmacoes|length|pluralize }}</span>
+  </div>
+  <div class="kpi-grande__lado">
+    {% if pode_alterar %}
+      <span class="chip">{% include "_icone.html" with nome="relogio" %}lista aberta até {{ HORARIO_CORTE|time:"H\hi" }}</span>
+    {% else %}
+      <span class="chip">lista encerrada</span>
+    {% endif %}
+    {% if cancelaram %}<span>{{ cancelaram }} cancela{{ cancelaram|pluralize:"ou,ram" }}</span>{% endif %}
+  </div>
+</section>
+
+<section class="card">
+  <span class="rotulo">Cardápio do dia</span>
+  <p class="pre-linha">{% if cardapio %}{{ cardapio.descricao }}{% else %}<span class="texto-2"><em>Sem cardápio neste dia</em></span>{% endif %}</p>
+</section>
+
+<section class="card">
+  <div class="linha-flex">
+    <span class="rotulo">Lista nominal</span>
+    <span class="texto-2 texto-pp">ordem alfabética</span>
+  </div>
+  {% if confirmacoes %}
+    <ol class="lista lista--colunas">
+      {% for c in confirmacoes %}
+        <li class="pessoa">
+          <span class="pessoa__ini" aria-hidden="true">{{ c.usuario.first_name|default:c.usuario.username|slice:":1" }}{{ c.usuario.last_name|slice:":1" }}</span>
+          <span class="pessoa__nome">{{ c.usuario }}</span>
+        </li>
+      {% endfor %}
+    </ol>
+  {% else %}
+    <p class="texto-2">Ninguém confirmou presença para este dia.</p>
+  {% endif %}
+</section>
+{% endblock %}

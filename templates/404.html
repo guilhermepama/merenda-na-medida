@@ -1,0 +1,5 @@
+{% extends "_erro.html" %}
+{% block titulo %}Página não encontrada — Merenda na Medida{% endblock %}
+{% block erro_codigo %}Erro 404{% endblock %}
+{% block erro_titulo %}Essa página não está no cardápio{% endblock %}
+{% block erro_texto %}O endereço <code>{{ request.path }}</code> não existe ou mudou de lugar. Pode ter sido um link antigo ou um erro de digitação.{% endblock %}

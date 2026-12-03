@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block titulo %}Conectar Telegram — Merenda na Medida{% endblock %}
+{% block topo %}{% endblock %}
+{% block conteudo %}
+
+<header class="nav-data nav-data--inicio">
+  <a class="btn btn--icone" href="{% url 'preferencias' %}" aria-label="Voltar ao perfil">{% include "_icone.html" with nome="esq" %}</a>
+  <div class="cabecalho">
+    <span class="rotulo">Telegram</span>
+    <h1>Conectar ao Telegram</h1>
+  </div>
+</header>
+
+{% if user.telegram_id %}
+  <section class="card">
+    <div class="linha-flex">
+      <span class="rotulo">Estado</span>
+      <span class="estado estado--verde">Vinculado</span>
+    </div>
+    <p class="texto-2 texto-p">Sua conta está vinculada. O bot pergunta todo dia útil e confirma por você.</p>
+    <form method="post">
+      {% csrf_token %}<input type="hidden" name="acao" value="desvincular">
+      <button class="btn">Desvincular</button>
+    </form>
+  </section>
+{% else %}
+  <section class="card">
+    <span class="rotulo">Passo a passo</span>
+    <ol class="passos">
+      <li>Abra o bot <strong>@MerendaNaMedidaBot</strong> no Telegram e toque em <em>Iniciar</em>.</li>
+      <li>Envie: <code>/vincular {% if codigo %}{{ codigo.codigo }}{% else %}CÓDIGO{% endif %}</code></li>
+    </ol>
+    {% if codigo %}
+      <div class="codigo">
+        <b class="num">{{ codigo.codigo }}</b>
+        <span class="texto-2 texto-pp">vale por {{ VINCULO_VALIDADE_MINUTOS }} minutos</span>
+      </div>
+    {% endif %}
+    <form method="post">
+      {% csrf_token %}
+      <button class="btn btn--primario btn--largo">{% if codigo %}Gerar outro código{% else %}Gerar código{% endif %}</button>
+    </form>
+  </section>
+{% endif %}
+{% endblock %}

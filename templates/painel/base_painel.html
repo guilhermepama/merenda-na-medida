@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% comment %}Moldura do painel da cozinha (ADR-0012): cabeçalho + abas. Cada tela preenche painel_titulo e painel.
+Sem o topo e a nav inferior do aluno: a cozinha tem as próprias abas; "voltar ao site" fica no cabeçalho.{% endcomment %}
+{% block titulo %}{% block painel_titulo_aba %}Painel{% endblock %} — Merenda na Medida{% endblock %}
+{% block topo %}{% endblock %}
+{% block nav_inferior %}{% endblock %}
+{% block classe_app %}app--largo app--sem-nav{% endblock %}
+{% block conteudo %}
+{% with atual=request.resolver_match.url_name %}
+<header class="painel__cabecalho">
+  <div class="cabecalho">
+    <span class="rotulo">Painel da cozinha</span>
+    <h1>{% block painel_titulo %}{% endblock %}</h1>
+  </div>
+  <div class="painel__acoes">
+    {% block painel_acoes %}{% endblock %}
+    <a class="btn btn--icone" href="{% url 'home' %}" aria-label="Voltar ao site">{% include "_icone.html" with nome="prato" %}</a>
+  </div>
+</header>
+
+<nav class="abas" aria-label="Seções do painel">
+  <a class="aba {% if atual == 'painel_cardapio' %}ativa{% endif %}" href="{% url 'painel_cardapio' %}" {% if atual == 'painel_cardapio' %}aria-current="page"{% endif %}>Cardápio</a>
+  <a class="aba {% if atual == 'painel_confirmados' %}ativa{% endif %}" href="{% url 'painel_confirmados' %}" {% if atual == 'painel_confirmados' %}aria-current="page"{% endif %}>Confirmados</a>
+  <a class="aba {% if atual == 'painel_avaliacoes' %}ativa{% endif %}" href="{% url 'painel_avaliacoes' %}" {% if atual == 'painel_avaliacoes' %}aria-current="page"{% endif %}>Avaliações</a>
+  <a class="aba {% if atual == 'dashboard' %}ativa{% endif %}" href="{% url 'dashboard' %}" {% if atual == 'dashboard' %}aria-current="page"{% endif %}>Últimos 7 dias</a>
+  <a class="aba {% if atual == 'painel_importar' %}ativa{% endif %}" href="{% url 'painel_importar' %}" {% if atual == 'painel_importar' %}aria-current="page"{% endif %}>Importar CSV</a>
+</nav>
+{% endwith %}
+
+{% block painel %}{% endblock %}
+{% endblock %}

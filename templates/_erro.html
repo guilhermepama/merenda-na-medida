@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{# Moldura das páginas de erro (404/403). Só aparecem com DEBUG=False — com DEBUG=True o Django mostra a própria página amarela. #}
+{% block conteudo %}
+<section class="card erro">
+  <span class="erro__codigo">{% block erro_codigo %}{% endblock %}</span>
+  <h1>{% block erro_titulo %}{% endblock %}</h1>
+  <p class="texto-2">{% block erro_texto %}{% endblock %}</p>
+  <div class="erro__acoes">
+    <a class="btn btn--primario" href="{% url 'home' %}">{% include "_icone.html" with nome="prato" %}Cardápio de hoje</a>
+    <a class="btn" href="{% url 'cardapio_semana' %}">Ver a semana</a>
+    {% if user.is_staff %}<a class="btn" href="{% url 'painel_cardapio' %}">Painel da cozinha</a>{% endif %}
+  </div>
+</section>
+{% endblock %}

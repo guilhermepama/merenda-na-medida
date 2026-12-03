@@ -1,18 +1,19 @@
 {# Botão do toggle. hx-post envia; a resposta (o card inteiro) substitui #card-confirmacao. #}
 {% if pode_alterar %}
-  <form method="post" action="{% url 'confirmacao_alternar' data|date:'Y-m-d' %}" class="m-0"
+  <form method="post" action="{% url 'confirmacao_alternar' data|date:'Y-m-d' %}"
         hx-post="{% url 'confirmacao_alternar' data|date:'Y-m-d' %}"
         hx-target="#card-confirmacao" hx-swap="outerHTML">
     {% csrf_token %}
     {% if confirmacao and confirmacao.confirmado %}
-      <button class="btn btn-outline-danger">✅ Vou jantar — cancelar</button>
+      <button class="btn-confirmar btn-confirmar--confirmado" aria-pressed="true">
+        {% include "_icone.html" with nome="check" %}<span>Vou jantar · cancelar</span>
+      </button>
     {% else %}
-      <button class="btn btn-success">Vou jantar</button>
+      <button class="btn-confirmar" aria-pressed="false">Vou jantar</button>
     {% endif %}
   </form>
 {% else %}
-  <span class="text-muted small">
-    {% if confirmacao and confirmacao.confirmado %}✅ Você confirmou{% else %}Não confirmado{% endif %}
-    · prazo encerrado
+  <span class="btn-confirmar btn-confirmar--inativo">
+    {% if confirmacao and confirmacao.confirmado %}{% include "_icone.html" with nome="check" %}<span>Você confirmou</span>{% else %}Prazo encerrado{% endif %}
   </span>
 {% endif %}

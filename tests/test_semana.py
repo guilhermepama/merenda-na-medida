@@ -27,7 +27,7 @@ def test_toggle_origem_semana_devolve_botao_compacto(client, usuario, cardapio_a
     html = resp.content.decode()
     assert resp.status_code == 200
     assert f'id="semana-{amanha.isoformat()}"' in html and "card-confirmacao" not in html
-    assert "✅ Vou" in html
+    assert 'aria-pressed="true"' in html             # botão já no estado "confirmado"
     assert Confirmacao.objects.get(usuario=usuario, data=amanha).confirmado is True
 
 
